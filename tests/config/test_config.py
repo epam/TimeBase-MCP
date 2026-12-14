@@ -1270,3 +1270,113 @@ def test_servers_print_preserves_flat_webadmin_fields(tmp_path, capsys) -> None:
     printed = json.loads(json.loads(capsys.readouterr().out))
     assert printed == [{**entry, "auth_mode": "auto"}]
     assert ServerConfig.model_validate(printed[0]) == ServerConfig.model_validate(entry)
+
+
+def test_settings_ignore_unresolved_plugin_env_placeholders(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_URL, "${TIMEBASE_URL}")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_SERVERS, "${TIMEBASE_SERVERS}")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_AUTH_MODE, "${TIMEBASE_AUTH_MODE}")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_USERNAME, "${TIMEBASE_USERNAME}")
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_PASSWORD, "${user_config.timebase_password}"
+    )
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_HTTP_URL, "${env:TIMEBASE_HTTP_URL}")
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_OAUTH2_TOKEN_URL, "${TIMEBASE_OAUTH2_TOKEN_URL}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_OAUTH2_CLIENT_ID, "${TIMEBASE_OAUTH2_CLIENT_ID}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_OAUTH2_CLIENT_SECRET, "${TIMEBASE_OAUTH2_CLIENT_SECRET}"
+    )
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_OAUTH2_SCOPE, "${TIMEBASE_OAUTH2_SCOPE}")
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_OAUTH2_TOKEN_PARAMS, "${TIMEBASE_OAUTH2_TOKEN_PARAMS}"
+    )
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_WEBADMIN_URL, "${TIMEBASE_WEBADMIN_URL}")
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_AUTH_MODE, "${TIMEBASE_WEBADMIN_AUTH_MODE}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_USERNAME, "${TIMEBASE_WEBADMIN_USERNAME}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_PASSWORD, "${TIMEBASE_WEBADMIN_PASSWORD}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_API_KEY, "${TIMEBASE_WEBADMIN_API_KEY}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_API_SECRET, "${TIMEBASE_WEBADMIN_API_SECRET}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_PRIVATE_KEY_FILE,
+        "${TIMEBASE_WEBADMIN_PRIVATE_KEY_FILE}",
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_SESSION_LOGIN_ROOT,
+        "${TIMEBASE_WEBADMIN_SESSION_LOGIN_ROOT}",
+    )
+    monkeypatch.setenv(
+        SettingsEnv.TIMEBASE_WEBADMIN_TOKEN_FILE, "${TIMEBASE_WEBADMIN_TOKEN_FILE}"
+    )
+    monkeypatch.setenv(
+        SettingsEnv.MCP_OPERATION_TIMEOUT_SECONDS, "${MCP_OPERATION_TIMEOUT_SECONDS}"
+    )
+
+    settings = MCPSettings()
+
+    assert settings.tb_url == DEFAULT_TIMEBASE_URL
+    assert settings.servers is None
+    assert settings.tb_auth_mode is None
+    assert settings.tb_username is None
+    assert settings.tb_password is None
+    assert settings.tb_http_url is None
+    assert settings.tb_oauth2_token_params is None
+    assert settings.webadmin == WebAdminConfig()
+    assert settings.operation_timeout_seconds == 60
+
+
+def test_settings_preserve_real_values_alongside_unresolved_placeholders(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_URL, "dxtick://tb.example:8011")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_USERNAME, "alice")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_PASSWORD, "p@ss${not a placeholder}")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_SERVERS, "${TIMEBASE_SERVERS}")
+    monkeypatch.setenv(SettingsEnv.TIMEBASE_WEBADMIN_URL, "${TIMEBASE_WEBADMIN_URL}")
+
+    settings = MCPSettings()
+
+    assert settings.tb_url == "dxtick://tb.example:8011"
+    assert settings.tb_username == "alice"
+    assert settings.tb_password is not None
+    assert settings.tb_password.get_secret_value() == "p@ss${not a placeholder}"
+    assert settings.servers is None
+    assert settings.webadmin == WebAdminConfig()
+
+
+def test_load_settings_sanitizes_dxapi_ssl_placeholders(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import os
+
+    from timebase_mcp.cli.server import load_settings
+    from timebase_mcp.config.env import (
+        DXAPI_SSL_CERT_FILE_ENV,
+        DXAPI_SSL_TERMINATION_ENV,
+        DXAPI_SSL_TRUST_ALL_ENV,
+    )
+
+    monkeypatch.setenv(DXAPI_SSL_CERT_FILE_ENV, "${DXAPI_SSL_CERT_FILE}")
+    monkeypatch.setenv(DXAPI_SSL_TERMINATION_ENV, "")
+    monkeypatch.setenv(DXAPI_SSL_TRUST_ALL_ENV, "true")
+
+    load_settings()
+
+    assert DXAPI_SSL_CERT_FILE_ENV not in os.environ
+    assert DXAPI_SSL_TERMINATION_ENV not in os.environ
+    assert os.environ[DXAPI_SSL_TRUST_ALL_ENV] == "true"

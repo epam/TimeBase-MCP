@@ -12,6 +12,7 @@ from mcp.server.mcpserver import MCPServer
 from pydantic import ValidationError
 
 from timebase_mcp.cli.logging import configure_logging
+from timebase_mcp.config.env import sanitize_dxapi_ssl_env
 from timebase_mcp.config.settings import MCPSettings
 from timebase_mcp.errors import ConfigurationError
 from timebase_mcp.server import create_server
@@ -28,6 +29,7 @@ def should_log_terminal_status() -> bool:
 
 
 def load_settings() -> MCPSettings:
+    sanitize_dxapi_ssl_env()
     try:
         return MCPSettings()
     except ValidationError as exc:

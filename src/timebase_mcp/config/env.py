@@ -1,7 +1,48 @@
 import os
 
 DXAPI_SSL_TERMINATION_ENV = "DXAPI_SSL_TERMINATION"
+DXAPI_SSL_CERT_FILE_ENV = "DXAPI_SSL_CERT_FILE"
 DXAPI_SSL_TRUST_ALL_ENV = "DXAPI_SSL_TRUST_ALL"
+DXAPI_SSL_ENV_VARS: tuple[str, ...] = (
+    DXAPI_SSL_TERMINATION_ENV,
+    DXAPI_SSL_CERT_FILE_ENV,
+    DXAPI_SSL_TRUST_ALL_ENV,
+)
+
+
+def _is_ascii_identifier(name: str) -> bool:
+    return bool(name) and name.isascii() and name.isidentifier()
+
+
+def is_unresolved_env_placeholder(value: object) -> bool:
+    """Return True for unresolved host placeholders like ${VAR}, ${env:VAR}, or ${user_config.var}."""
+    if not isinstance(value, str):
+        return False
+    stripped = value.strip()
+    if not (stripped.startswith("${") and stripped.endswith("}")):
+        return False
+    inner = stripped[2:-1]
+    if inner.startswith("env:"):
+        return _is_ascii_identifier(inner.removeprefix("env:"))
+    if inner.startswith("user_config."):
+        return _is_ascii_identifier(inner.removeprefix("user_config."))
+    return _is_ascii_identifier(inner) and inner.isupper()
+
+
+def is_unset_env_value(value: object) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str):
+        stripped = value.strip()
+        return not stripped or is_unresolved_env_placeholder(stripped)
+    return False
+
+
+def sanitize_dxapi_ssl_env() -> None:
+    """Drop empty or unresolved placeholder DXAPI SSL vars before dxapi reads them."""
+    for name in DXAPI_SSL_ENV_VARS:
+        if name in os.environ and is_unset_env_value(os.environ.get(name)):
+            os.environ.pop(name, None)
 
 
 def env_true(name: str) -> bool:

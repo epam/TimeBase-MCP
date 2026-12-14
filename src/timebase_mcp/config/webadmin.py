@@ -17,6 +17,10 @@ from pydantic_settings import (
 )
 from typing_extensions import override
 
+from timebase_mcp.config.env import (
+    is_unresolved_env_placeholder,
+    is_unset_env_value,
+)
 from timebase_mcp.errors import ConfigurationError
 
 
@@ -317,6 +321,11 @@ class WebAdminSettingsSource(PydanticBaseSettingsSource):
         ):
             return values
         if isinstance(self.source, (EnvSettingsSource, SecretsSettingsSource)):
+            values = {
+                key: val
+                for key, val in values.items()
+                if not is_unresolved_env_placeholder(val)
+            }
             for name, env_name in zip(
                 WEBADMIN_FIELD_NAMES, WEBADMIN_ENV_VARS, strict=True
             ):
@@ -324,7 +333,7 @@ class WebAdminSettingsSource(PydanticBaseSettingsSource):
                     FieldInfo(annotation=str, validation_alias=env_name),
                     "tb_webadmin_" + name,
                 )
-                if value is not None:
+                if not is_unset_env_value(value):
                     values["tb_webadmin_" + name] = value
                 values.pop(env_name, None)
                 values.pop(env_name.lower(), None)
