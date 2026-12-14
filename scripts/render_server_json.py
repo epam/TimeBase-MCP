@@ -12,7 +12,7 @@ class EnvVar(TypedDict, total=False):
     description: str
     default: str
     placeholder: str
-    format: Literal["string", "number", "filepath"]
+    format: Literal["string", "number", "boolean", "filepath"]
     isRequired: bool
     isSecret: bool
     choices: list[str]
@@ -44,6 +44,17 @@ COMMON_ENV: list[EnvVar] = [
         "format": "string",
     },
     {
+        "name": "TIMEBASE_READ_ONLY",
+        "description": "Open TimeBase connections in read-only mode.",
+        "default": "false",
+        "format": "boolean",
+    },
+    {
+        "name": "TIMEBASE_HTTP_URL",
+        "description": "Optional TimeBase HTTP API base URL override for OAuth discovery and diagnostics.",
+        "format": "string",
+    },
+    {
         "name": "TIMEBASE_OAUTH2_TOKEN_URL",
         "description": "OAuth2 token endpoint for service-account client credentials.",
         "format": "string",
@@ -65,6 +76,96 @@ COMMON_ENV: list[EnvVar] = [
         "format": "string",
     },
     {
+        "name": "TIMEBASE_OAUTH2_TOKEN_PARAMS",
+        "description": "JSON object of extra client-credentials token form parameters.",
+        "format": "string",
+    },
+    {
+        "name": "DXAPI_SSL_TERMINATION",
+        "description": "Enable SSL termination when connecting to TimeBase.",
+        "format": "boolean",
+    },
+    {
+        "name": "DXAPI_SSL_CERT_FILE",
+        "description": "Path to a DER certificate file for TLS connections to TimeBase.",
+        "format": "filepath",
+    },
+    {
+        "name": "DXAPI_SSL_TRUST_ALL",
+        "description": "Disable SSL certificate verification for TimeBase connections.",
+        "format": "boolean",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_URL",
+        "description": "Optional TimeBase WebAdmin base URL.",
+        "placeholder": "http://localhost:8099",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_USERNAME",
+        "description": "Username for WebAdmin built-in password auth.",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_PASSWORD",
+        "description": "Password for WebAdmin built-in password auth.",
+        "isSecret": True,
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_API_KEY",
+        "description": "WebAdmin API-key name for basic or session auth.",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_API_SECRET",
+        "description": "Secret for basic signed WebAdmin API-key requests.",
+        "isSecret": True,
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_PRIVATE_KEY_FILE",
+        "description": "Path to an RSA PEM private key file for WebAdmin session API keys.",
+        "format": "filepath",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_SESSION_LOGIN_ROOT",
+        "description": "Local session login path (configure only with a session private key file).",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_CLIENT_ID",
+        "description": "OAuth client ID for WebAdmin auth.",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_CLIENT_SECRET",
+        "description": "OAuth client secret for WebAdmin client_credentials auth.",
+        "isSecret": True,
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_SCOPE",
+        "description": "Space-separated OAuth scopes for WebAdmin auth.",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_TOKEN_URL",
+        "description": "Trusted HTTPS token endpoint for WebAdmin client_credentials auth.",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_TOKEN_FILE",
+        "description": "Path to a private API access-token file for WebAdmin bearer_file auth.",
+        "format": "filepath",
+    },
+    {
+        "name": "MCP_OPERATION_TIMEOUT_SECONDS",
+        "description": "Per-operation timeout in seconds (0 disables).",
+        "default": "60",
+        "format": "number",
+    },
+    {
         "name": "MCP_LOG_LEVEL",
         "description": "Log level: DEBUG, INFO, WARNING, ERROR, or CRITICAL.",
         "default": "INFO",
@@ -84,6 +185,26 @@ LOCAL_ENV: list[EnvVar] = [
             "oauth2_client_credentials",
             "interactive",
         ],
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_AUTH_MODE",
+        "description": "WebAdmin auth mode: password, interactive, client_credentials, or bearer_file.",
+        "choices": [
+            "password",
+            "interactive",
+            "client_credentials",
+            "bearer_file",
+        ],
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_ISSUER_URL",
+        "description": "Trusted HTTPS issuer URL for WebAdmin interactive OAuth.",
+        "format": "string",
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_REDIRECT_URI",
+        "description": "Registered HTTP loopback callback URI for WebAdmin interactive OAuth.",
+        "format": "string",
     },
     {
         "name": "MCP_HOST",
@@ -110,6 +231,37 @@ REMOTE_ENV: list[EnvVar] = [
             "oauth2_client_credentials",
             "forward_identity",
         ],
+    },
+    {
+        "name": "TIMEBASE_WEBADMIN_AUTH_MODE",
+        "description": "WebAdmin auth mode: password, client_credentials, or bearer_file.",
+        "choices": [
+            "password",
+            "client_credentials",
+            "bearer_file",
+        ],
+    },
+    {
+        "name": "MCP_ALLOWED_HOSTS",
+        "description": "Comma-delimited allowlist of acceptable HTTP Host header values.",
+        "format": "string",
+    },
+    {
+        "name": "MCP_ALLOWED_ORIGINS",
+        "description": "Comma-delimited allowlist of acceptable HTTP Origin header values.",
+        "format": "string",
+    },
+    {
+        "name": "MCP_MAX_CONCURRENT_OPS",
+        "description": "Maximum concurrent TimeBase operations (0 disables limits).",
+        "default": "0",
+        "format": "number",
+    },
+    {
+        "name": "MCP_MAX_IDLE_CLIENTS",
+        "description": "Maximum idle TimeBase connections per shared pool (0 selects auto).",
+        "default": "0",
+        "format": "number",
     },
     {
         "name": "MCP_AUTH_PUBLIC_URL",

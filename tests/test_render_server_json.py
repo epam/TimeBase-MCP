@@ -40,3 +40,39 @@ def test_rendered_remote_package_exposes_shared_resource_auth_settings(
     assert shared_resource_settings.isdisjoint(local_names)
     assert remote_env["MCP_AUTH_SCOPE_ALIASES"]["format"] == "string"
     assert len(remote_env) == len(remote["environmentVariables"])
+
+    local_env = {item["name"]: item for item in local["environmentVariables"]}
+    assert len(local_env) == len(local["environmentVariables"])
+    assert {
+        "TIMEBASE_READ_ONLY",
+        "TIMEBASE_HTTP_URL",
+        "TIMEBASE_OAUTH2_TOKEN_PARAMS",
+        "DXAPI_SSL_TERMINATION",
+        "DXAPI_SSL_CERT_FILE",
+        "DXAPI_SSL_TRUST_ALL",
+        "TIMEBASE_WEBADMIN_URL",
+        "TIMEBASE_WEBADMIN_AUTH_MODE",
+        "MCP_OPERATION_TIMEOUT_SECONDS",
+    } <= local_names & remote_env.keys()
+    assert {
+        "TIMEBASE_WEBADMIN_ISSUER_URL",
+        "TIMEBASE_WEBADMIN_REDIRECT_URI",
+    } <= local_names
+    assert {
+        "TIMEBASE_WEBADMIN_ISSUER_URL",
+        "TIMEBASE_WEBADMIN_REDIRECT_URI",
+    }.isdisjoint(remote_env.keys())
+    assert "interactive" in local_env["TIMEBASE_WEBADMIN_AUTH_MODE"]["choices"]
+    assert "interactive" not in remote_env["TIMEBASE_WEBADMIN_AUTH_MODE"]["choices"]
+    assert {
+        "MCP_ALLOWED_HOSTS",
+        "MCP_ALLOWED_ORIGINS",
+        "MCP_MAX_CONCURRENT_OPS",
+        "MCP_MAX_IDLE_CLIENTS",
+    } <= remote_env.keys()
+    assert {
+        "MCP_ALLOWED_HOSTS",
+        "MCP_ALLOWED_ORIGINS",
+        "MCP_MAX_CONCURRENT_OPS",
+        "MCP_MAX_IDLE_CLIENTS",
+    }.isdisjoint(local_names)
