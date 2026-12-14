@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.epam/TimeBase-MCP -->
 
-A [Model Context Protocol](https://modelcontextprotocol.io/introduction) server that lets a coding agent (Claude Code, VS Code, Cursor, Claude Desktop, etc.) explore and query [TimeBase](https://kb.timebase.info): list streams, read schemas and symbols, preview messages, run QQL queries, and inspect server status and activity.
+A [Model Context Protocol](https://modelcontextprotocol.io/introduction) server that lets a coding agent (Claude Code, VS Code, Cursor (Grok Build), Claude Desktop, etc.) explore and query [TimeBase](https://kb.timebase.info): list streams, read schemas and symbols, preview messages, run QQL queries, and inspect server status and activity.
 
 The server can run two ways:
 
@@ -13,7 +13,7 @@ The server can run two ways:
 
 | You want to | Go to |
 | - | - |
-| Use TimeBase MCP locally (Cursor, VS Code, Claude Code/Desktop) | [Agent Plugins Quickstart](https://github.com/epam/TimeBase-Agent-Plugins#quickstart) |
+| Use TimeBase MCP locally (Cursor (Grok Build), VS Code, Claude Code/Desktop) | [Agent Plugins Quickstart](https://github.com/epam/TimeBase-Agent-Plugins#quickstart) |
 | Manual local setup | [Local setup](docs/local-setup.md) |
 | Deploy a shared remote MCP server | [Remote deployment](docs/remote-deployment.md) |
 | Connect to a running remote server | [Connect to a remote server](docs/connect-remote.md) |

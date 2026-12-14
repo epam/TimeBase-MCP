@@ -10,9 +10,9 @@ Logs can be found in the output panel (`View > Output`, then select timebase-mcp
 </details>
 
 <details>
-<summary>Cursor</summary>
+<summary>Cursor (Grok Build)</summary>
 
-Logs can be found in the Cursor's output panel.
+Logs can be found in the output panel.
 
 #### In the Editor window:
 
