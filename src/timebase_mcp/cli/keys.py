@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from timebase_mcp.auth import keystore
+from timebase_mcp.config.env import SettingsEnv, is_unset_env_value
 
 
 def parse_scopes(raw: str | None) -> list[str]:
@@ -16,8 +17,12 @@ def parse_scopes(raw: str | None) -> list[str]:
 
 
 def resolve_store_path(file_arg: str | None) -> Path | None:
-    path = file_arg or os.environ.get("MCP_AUTH_API_KEYS_FILE")
-    return Path(path) if path else None
+    if file_arg:
+        return Path(file_arg)
+    env_path = os.environ.get(SettingsEnv.MCP_AUTH_API_KEYS_FILE)
+    if is_unset_env_value(env_path) or env_path is None:
+        return None
+    return Path(env_path)
 
 
 def keys_generate(args: argparse.Namespace) -> int:

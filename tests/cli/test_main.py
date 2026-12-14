@@ -515,3 +515,14 @@ def test_load_settings_keeps_configuration_error_when_payload_rendering_fails(
 
     assert "Invalid TimeBase MCP configuration:" in caplog.text
     assert "Raw settings: <unavailable>" in caplog.text
+
+
+def test_keys_resolve_store_path_ignores_unresolved_placeholder(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from timebase_mcp.cli.keys import resolve_store_path
+
+    monkeypatch.setenv(SettingsEnv.MCP_AUTH_API_KEYS_FILE, "${MCP_AUTH_API_KEYS_FILE}")
+
+    assert resolve_store_path(None) is None
+    assert resolve_store_path("/tmp/keys.json") == Path("/tmp/keys.json")
