@@ -19,7 +19,7 @@ If your IdP does not support Dynamic Client Registration, register these redirec
 
 | MCP client | Redirect URI to register |
 | - | - |
-| **Cursor** | `cursor://anysphere.cursor-mcp/oauth/callback` |
+| **Cursor (Grok Build)** | `cursor://anysphere.cursor-mcp/oauth/callback` |
 | **VS Code** | `http://127.0.0.1:33418` and `https://vscode.dev/redirect`; or use **Accounts: Manage Trusted MCP Servers for Account** for Entra or GitHub |
 | **Claude Code** | `http://localhost:<callback-port>/callback` (port must match `--callback-port`) |
 
@@ -41,7 +41,7 @@ claude mcp add --transport http timebase-mcp https://mcp.example.com/mcp \
 </details>
 
 <details>
-<summary>Cursor</summary>
+<summary>Cursor (Grok Build)</summary>
 
 ```json
 {
@@ -129,7 +129,7 @@ For auth without DCR, register `http://127.0.0.1:33418` and `https://vscode.dev/
 </details>
 
 <details>
-<summary>Cursor</summary>
+<summary>Cursor (Grok Build)</summary>
 
 Cursor uses static OAuth, when DCR is unavailable: supply the client ID the IdP admin gives you.
 

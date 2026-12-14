@@ -1,6 +1,6 @@
 # Local setup
 
-Manual local `stdio` setup. For Cursor, VS Code, Claude Code or Desktop, [TimeBase Agent Plugins](https://github.com/epam/TimeBase-Agent-Plugins) is recommended. You can also configure those clients manually in [step 3](#3-add-the-server-to-your-mcp-client).
+Manual local `stdio` setup. For Cursor (Grok Build), VS Code, Claude Code or Desktop, [TimeBase Agent Plugins](https://github.com/epam/TimeBase-Agent-Plugins) is recommended. You can also configure those clients manually in [step 3](#3-add-the-server-to-your-mcp-client).
 
 ## 1. Install
 
@@ -104,11 +104,11 @@ Create `.vscode/mcp.json`:
 </details>
 
 <details>
-<summary>Cursor</summary>
+<summary>Cursor (Grok Build)</summary>
 
 #### Click the button to install
 
-[![Install MCP Server](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en-US/install-mcp?name=timebase-mcp&config=eyJ0eXBlIjoic3RkaW8iLCJlbnYiOnsiVElNRUJBU0VfVVJMIjoiZHh0aWNrOi8vbG9jYWxob3N0OjgwMTEifSwiY29tbWFuZCI6InRpbWViYXNlLW1jcCAifQ%3D%3D)
+[![Install MCP Server](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en-US/install-mcp?name=timebase-mcp&config=eyJ0eXBlIjoic3RkaW8iLCJlbnYiOnsiVElNRUJBU0VfVVJMIjoiZHh0aWNrOi8vbG9jYWxob3N0OjgwMTEifSwiY29tbWFuZCI6InRpbWViYXNlLW1jcCJ9)
 
 #### Or manually create `.cursor/mcp.json`
 
