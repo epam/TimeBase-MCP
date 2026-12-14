@@ -12,7 +12,7 @@ from pydantic import (
 )
 
 from timebase_mcp.auth.oauth2 import OAUTH2_RESERVED_PARAMS
-from timebase_mcp.config.env import SettingsEnv
+from timebase_mcp.config.env import SettingsEnv, is_unset_env_value
 from timebase_mcp.config.normalizers import (
     normalize_oauth2_scope,
     normalize_oauth2_token_params,
@@ -46,7 +46,9 @@ INDEXED_SERVER_ENV_FIELDS: tuple[tuple[str, str], ...] = (
 
 
 def indexed_servers_present() -> bool:
-    return os.environ.get(f"{SettingsEnv.TIMEBASE_SERVERS}_0_URL") is not None
+    return not is_unset_env_value(
+        os.environ.get(f"{SettingsEnv.TIMEBASE_SERVERS}_0_URL")
+    )
 
 
 def servers_from_indexed_env() -> list[dict[str, object]] | None:
@@ -55,13 +57,13 @@ def servers_from_indexed_env() -> list[dict[str, object]] | None:
     while True:
         url_key = f"{SettingsEnv.TIMEBASE_SERVERS}_{index}_URL"
         url = os.environ.get(url_key)
-        if not url:
+        if is_unset_env_value(url) or url is None:
             break
 
         entry: dict[str, object] = {"url": url}
         for suffix, field_name in INDEXED_SERVER_ENV_FIELDS:
             value = os.environ.get(f"{SettingsEnv.TIMEBASE_SERVERS}_{index}_{suffix}")
-            if value:
+            if not is_unset_env_value(value) and value is not None:
                 entry[field_name] = value
         servers.append(entry)
         index += 1
@@ -120,7 +122,7 @@ def load_servers(*, scalar: str | None = None) -> list[dict[str, object]] | None
     env_scalar = (
         scalar if scalar is not None else os.environ.get(SettingsEnv.TIMEBASE_SERVERS)
     )
-    if env_scalar not in (None, ""):
+    if not is_unset_env_value(env_scalar) and env_scalar is not None:
         if indexed_servers_present():
             raise ValueError(
                 "TIMEBASE_SERVERS cannot be combined with TIMEBASE_SERVERS_{n}_URL "

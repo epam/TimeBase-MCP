@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 
 from timebase_mcp.auth.principal import current_principal
 from timebase_mcp.auth.token_verifier import decode_claims_unverified
-from timebase_mcp.config.env import DXAPI_SSL_TERMINATION_ENV
+from timebase_mcp.config.env import DXAPI_SSL_TERMINATION_ENV, is_unset_env_value
 from timebase_mcp.config.types import OutboundAuthMode
 from timebase_mcp.errors import (
     ConfigurationError,
@@ -303,7 +303,7 @@ def _select_auto_auth_mode(
 
 
 def _maybe_enable_ssl_termination(tb_url: str, discovery_base_url: str | None) -> None:
-    if os.environ.get(DXAPI_SSL_TERMINATION_ENV) is not None:
+    if not is_unset_env_value(os.environ.get(DXAPI_SSL_TERMINATION_ENV)):
         return
     if discovery_base_url is None:
         return
